@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Key Rhythm</title>
+  <style>
+    body { background: #111; color: white; font-family: Arial; text-align: center; }
+    #game { position: relative; width: 600px; height: 500px; margin: auto; background: #222; overflow: hidden; }
+    #line { position: absolute; top: 420px; width: 100%; height: 4px; background: cyan; }
+    .note { position: absolute; width: 40px; height: 40px; line-height: 40px; background: orange; color: black; font-weight: bold; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Key Rhythm</h1>
+  <p>Score: <span id="score">0</span> | Combo: <span id="combo">0</span> | Misses: <span id="misses">0</span></p>
+  <div id="game">
+    <div id="line"></div>
+  </div>
+  <p id="message">Press any key to start</p>
+
+  <script>
+    const game = document.getElementById("game")
+    const scoreText = document.getElementById("score")
+    const comboText = document.getElementById("combo")
+    const missesText = document.getElementById("misses")
+    const message = document.getElementById("message")
+
+    const keys = "abcdefghijklmnopqrstuvwxyz0123456789"
+    const lineY = 420
+    const hitRange = 40
+    const speed = 250
+    const beatTime = 700
+
+    let notes = []
+    let score = 0
+    let combo = 0
+    let misses = 0
+    let started = false
+    let lastFrame = 0
+
+    function spawnNote() {
+      const letter = keys[Math.floor(Math.random() * keys.length)]
+      const element = document.createElement("div")
+      element.className = "note"
+      element.textContent = letter.toUpperCase()
+      element.style.left = Math.random() * 550 + "px"
+      game.appendChild(element)
+      notes.push({ letter: letter, y: -40, element: element })
+    }
+
+    function removeNote(note) {
+      note.element.remove()
+      notes = notes.filter(n => n !== note)
+    }
+
+    function miss() {
+      misses++
+      combo = 0
+      updateText()
+    }
+
+    function updateText() {
+      scoreText.textContent = score
+      comboText.textContent = combo
+      missesText.textContent = misses
+    }
+
+    function update(time) {
+      const delta = (time - lastFrame) / 1000
+      lastFrame = time
+
+      for (const note of [...notes]) {
+        note.y += speed * delta
+        note.element.style.top = note.y + "px"
+        if (note.y > 500) {
+          removeNote(note)
+          miss()
+        }
+      }
+      requestAnimationFrame(update)
+    }
+
+    function startGame() {
+      started = true
+      message.textContent = "Press the key when the letter touches the line!"
+      setInterval(spawnNote, beatTime)
+      lastFrame = performance.now()
+      requestAnimationFrame(update)
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (!started) {
+        startGame()
+        return
+      }
+
+      const pressed = event.key.toLowerCase()
+      let best = null
+
+      for (const note of notes) {
+        const distance = Math.abs(note.y + 20 - lineY)
+        if (note.letter === pressed && distance < hitRange) {
+          if (best === null || distance < Math.abs(best.y + 20 - lineY)) {
+            best = note
+          }
+        }
+      }
+
+      if (best) {
+        combo++
+        score += 100 * combo
+        removeNote(best)
+        updateText()
+      } else if (keys.includes(pressed)) {
+        miss()
+      }
+    })
+  </script>
+</body>
+</html>
