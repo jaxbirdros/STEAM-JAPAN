@@ -1,19 +1,28 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Key Rhythm</title>
+  <title>Color Tiles</title>
   <style>
-    body { background: #111; color: white; font-family: Arial; text-align: center; }
-    #game { position: relative; width: 600px; height: 500px; margin: auto; background: #222; overflow: hidden; }
-    #line { position: absolute; top: 420px; width: 100%; height: 4px; background: cyan; }
-    .note { position: absolute; width: 40px; height: 40px; line-height: 40px; background: orange; color: black; font-weight: bold; border-radius: 8px; }
+    body { background: #1a1a2e; color: white; font-family: Arial; text-align: center; }
+    #game { position: relative; width: 500px; height: 600px; margin: auto; background: #16213e; overflow: hidden; border-radius: 12px; }
+    .lane { position: absolute; top: 0; width: 100px; height: 100%; border-right: 1px solid #0f3460; box-sizing: border-box; }
+    #zone { position: absolute; top: 480px; width: 100%; height: 100px; background: rgba(255, 255, 255, 0.15); border-top: 3px solid white; border-bottom: 3px solid white; box-sizing: border-box; }
+    .tile { position: absolute; width: 96px; height: 90px; margin-left: 2px; line-height: 90px; font-size: 40px; font-weight: bold; border-radius: 10px; color: white; animation: pop 0.25s; }
+    .hit { animation: flash 0.2s forwards; }
+    @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+    @keyframes flash { to { transform: scale(1.3); opacity: 0; } }
   </style>
 </head>
 <body>
-  <h1>Key Rhythm</h1>
+  <h1>Color Tiles</h1>
   <p>Score: <span id="score">0</span> | Combo: <span id="combo">0</span> | Misses: <span id="misses">0</span></p>
   <div id="game">
-    <div id="line"></div>
+    <div class="lane" style="left: 0px"></div>
+    <div class="lane" style="left: 100px"></div>
+    <div class="lane" style="left: 200px"></div>
+    <div class="lane" style="left: 300px"></div>
+    <div class="lane" style="left: 400px"></div>
+    <div id="zone"></div>
   </div>
   <p id="message">Press any key to start</p>
 
@@ -24,38 +33,38 @@
     const missesText = document.getElementById("misses")
     const message = document.getElementById("message")
 
-    const keys = "abcdefghijklmnopqrstuvwxyz0123456789"
-    const lineY = 420
-    const hitRange = 40
-    const speed = 250
-    const beatTime = 700
+    const keys = "abcdefghijklmnopqrstuvwxyz"
+    const zoneTop = 480
+    const zoneBottom = 580
+    const tileHeight = 90
+    const speed = 180
+    const beatTime = 900
 
-    let notes = []
+    let tiles = []
     let score = 0
     let combo = 0
     let misses = 0
     let started = false
     let lastFrame = 0
 
-    function spawnNote() {
+    function spawnTile() {
       const letter = keys[Math.floor(Math.random() * keys.length)]
+      const lane = Math.floor(Math.random() * 5)
+      const color = "hsl(" + Math.random() * 360 + ", 80%, 55%)"
+
       const element = document.createElement("div")
-      element.className = "note"
+      element.className = "tile"
       element.textContent = letter.toUpperCase()
-      element.style.left = Math.random() * 550 + "px"
+      element.style.left = lane * 100 + "px"
+      element.style.background = color
       game.appendChild(element)
-      notes.push({ letter: letter, y: -40, element: element })
+
+      tiles.push({ letter: letter, y: -tileHeight, element: element })
     }
 
-    function removeNote(note) {
-      note.element.remove()
-      notes = notes.filter(n => n !== note)
-    }
-
-    function miss() {
-      misses++
-      combo = 0
-      updateText()
+    function removeTile(tile) {
+      tile.element.remove()
+      tiles = tiles.filter(t => t !== tile)
     }
 
     function updateText() {
@@ -64,16 +73,23 @@
       missesText.textContent = misses
     }
 
+    function inZone(tile) {
+      const middle = tile.y + tileHeight / 2
+      return middle > zoneTop && middle < zoneBottom
+    }
+
     function update(time) {
       const delta = (time - lastFrame) / 1000
       lastFrame = time
 
-      for (const note of [...notes]) {
-        note.y += speed * delta
-        note.element.style.top = note.y + "px"
-        if (note.y > 500) {
-          removeNote(note)
-          miss()
+      for (const tile of [...tiles]) {
+        tile.y += speed * delta
+        tile.element.style.top = tile.y + "px"
+        if (tile.y > 600) {
+          removeTile(tile)
+          misses++
+          combo = 0
+          updateText()
         }
       }
       requestAnimationFrame(update)
@@ -81,8 +97,8 @@
 
     function startGame() {
       started = true
-      message.textContent = "Press the key when the letter touches the line!"
-      setInterval(spawnNote, beatTime)
+      message.textContent = "Press the letter while the tile is inside the glowing zone!"
+      setInterval(spawnTile, beatTime)
       lastFrame = performance.now()
       requestAnimationFrame(update)
     }
@@ -94,24 +110,15 @@
       }
 
       const pressed = event.key.toLowerCase()
-      let best = null
+      const target = tiles.find(tile => tile.letter === pressed && inZone(tile))
 
-      for (const note of notes) {
-        const distance = Math.abs(note.y + 20 - lineY)
-        if (note.letter === pressed && distance < hitRange) {
-          if (best === null || distance < Math.abs(best.y + 20 - lineY)) {
-            best = note
-          }
-        }
-      }
-
-      if (best) {
+      if (target) {
         combo++
         score += 100 * combo
-        removeNote(best)
+        target.element.classList.add("hit")
+        tiles = tiles.filter(t => t !== target)
+        setTimeout(() => target.element.remove(), 200)
         updateText()
-      } else if (keys.includes(pressed)) {
-        miss()
       }
     })
   </script>
