@@ -1,9 +1,14 @@
 <!DOCTYPE html>
+
+
+
+
+
 <html>
 <head>
-  <title>Color Tiles</title>
+  <title>Ze Tiles</title>
   <style>
-    body { background: #1a1a2e; color: white; font-family: Arial; text-align: center; }
+    body { background: black; color: white; font-family: Arial; text-align: center; }
     #game { position: relative; width: 500px; height: 600px; margin: auto; background: #16213e; overflow: hidden; border-radius: 12px; }
     .lane { position: absolute; top: 0; width: 100px; height: 100%; border-right: 1px solid #0f3460; box-sizing: border-box; }
     #zone { position: absolute; top: 480px; width: 100%; height: 100px; background: rgba(255, 255, 255, 0.15); border-top: 3px solid white; border-bottom: 3px solid white; box-sizing: border-box; }
@@ -14,17 +19,15 @@
   </style>
 </head>
 <body>
-  <h1>Color Tiles</h1>
-  <p>Score: <span id="score">0</span> | Combo: <span id="combo">0</span> | Misses: <span id="misses">0</span></p>
+  <h1>Ze tiles</h1>
+  <p>Score: <span id="score">0</span> | Misses: <span id="misses">0</span></p>
   <div id="game">
     <div class="lane" style="left: 0px"></div>
     <div class="lane" style="left: 100px"></div>
-    <div class="lane" style="left: 200px"></div>
-    <div class="lane" style="left: 300px"></div>
-    <div class="lane" style="left: 400px"></div>
     <div id="zone"></div>
   </div>
-  <p id="message">Press any key to start</p>
+  <p id="message">Press a key to start</p>
+  <p>Only works with keys "wasdjkl;"</p>
 
   <script>
     const game = document.getElementById("game")
@@ -33,7 +36,7 @@
     const missesText = document.getElementById("misses")
     const message = document.getElementById("message")
 
-    const keys = "abcdefghijklmnopqrstuvwxyz"
+    const keys = "wasd;lkj"
     const zoneTop = 480
     const zoneBottom = 580
     const tileHeight = 90
@@ -97,7 +100,7 @@
 
     function startGame() {
       started = true
-      message.textContent = "Press the letter while the tile is inside the glowing zone!"
+      message.textContent = "Press the letter while it is inside the glowing zone!"
       setInterval(spawnTile, beatTime)
       lastFrame = performance.now()
       requestAnimationFrame(update)
